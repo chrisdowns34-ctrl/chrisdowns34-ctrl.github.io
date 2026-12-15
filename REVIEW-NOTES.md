@@ -69,3 +69,14 @@ Things to check
 3. "Try the prototype" opens Inbox and Employee Snapshot in a new tab; hovering it lifts the front card.
 4. In Employee Snapshot: hover a name in the People list to see their snapshot.
 5. Check it on a phone: the stepper sits beside the cards at the bottom of the tile.
+
+## Dec 15, 2026: Employee Snapshot stat and a rating star (pushed to `main`)
+
+What changed
+- BambooHR tile, Employee Snapshot: the description adds its usage stat (one of the most-used people interactions, tens of thousands of users a month across thousands of companies).
+- Windows of Heaven tile: a yellowish-orange star (#ffb02e) follows the 5.0 rating. Screen readers skip it.
+- `site.css` v39.
+
+Things to check
+1. Home page, BambooHR tile: step to Employee Snapshot and read the stat; it doesn't run into the cards on desktop or a phone.
+2. Windows of Heaven tile: the star sits after 5.0, lined up with the number.
