@@ -90,32 +90,39 @@
     }).observe(cv);
   });
 
-  /* ---- project deck: hovering a link with data-card="x" shuffles card x to the top ---- */
+  /* ---- project deck: the stepper moves through the projects; the copy and the front card follow it ---- */
   document.querySelectorAll('.deck').forEach((deck) => {
     const tile = deck.closest('.tile');
     const cards = [...deck.querySelectorAll('.deck__card')];
     const slotStyle = [
       { transform: 'translate(0, 0) rotate(0deg) scale(1)', filter: 'brightness(1)' },
-      { transform: 'translate(-10%, -8%) rotate(-4deg) scale(.92)', filter: 'brightness(.62)' },
-      { transform: 'translate(-19%, -15%) rotate(-8deg) scale(.84)', filter: 'brightness(.42)' },
+      { transform: 'translate(-3%, -10%) rotate(-2deg) scale(.95)', filter: 'brightness(.62)' },
+      { transform: 'translate(-6%, -20%) rotate(-4deg) scale(.9)', filter: 'brightness(.42)' },
     ];
     const at = (i) => slotStyle[Math.min(i, slotStyle.length - 1)];
-    const OUT = { transform: 'translate(14%, -46%) rotate(9deg) scale(.96)', filter: 'brightness(1)' };
+    // where the picked card goes while it is out: up beside the copy, or sideways when the deck sits under the text
+    const out = () => getComputedStyle(deck).position === 'absolute'
+      ? { transform: 'translate(4%, -50%) rotate(6deg) scale(.96)', filter: 'brightness(1)' }
+      : { transform: 'translate(12%, -16%) rotate(5deg) scale(.96)', filter: 'brightness(1)' };
     const TOP = cards.length + 2;
     let order = [...cards].sort((a, b) => a.dataset.slot - b.dataset.slot);
     const place = () => order.forEach((c, i) => { c.dataset.slot = i; c.style.zIndex = TOP - 2 - i; Object.assign(c.style, at(i)); });
     place();
-    const bring = (name) => {
+    const bring = (name, lift = true) => {
       const card = cards.find((c) => c.dataset.card === name);
       if (!card) return;
-      deck.classList.add('is-lifted');
-      if (reduce) { order = [card, ...order.filter((c) => c !== card)]; place(); return; }
-      const from = order.indexOf(card);
-      const rest = order.filter((c) => c !== card);
-      order = [card, ...rest];
+      deck.classList.toggle('is-lifted', lift);
+      if (order[0] === card && !lift) return;
+      const prev = order;
+      const from = prev.indexOf(card);
+      if (reduce) { order = [...prev.slice(from), ...prev.slice(0, from)]; place(); return; }
+      // the deck turns like a wheel: stepping on sends the front card to the back, stepping back brings the back card forward
+      order = [...prev.slice(from), ...prev.slice(0, from)];
+      const rest = order.slice(1);
       deck.getAnimations({ subtree: true }).forEach((a) => { if (a instanceof CSSTransition) return; a.cancel(); });
       place();
       const opts = { duration: 820, easing: 'cubic-bezier(.45, 0, .2, 1)' };
+      const OUT = out();
       // the picked card slides out of the deck, then drops back in on top
       card.animate([
         { ...at(from), zIndex: TOP - 2 - from },
@@ -125,18 +132,56 @@
       ], opts);
       // while it is out, the rest step forward into the gap, then settle behind it
       rest.forEach((c, i) => {
-        const was = from > i ? i : i + 1;
+        const was = prev.indexOf(c);
         c.animate([{ ...at(was) }, { ...at(i), offset: 0.46 }, { ...at(i + 1) }], opts);
       });
     };
-    const links = tile ? [...tile.querySelectorAll('a[data-card]')] : [];
-    links.forEach((a) => {
-      a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') bring(a.dataset.card); });
-      a.addEventListener('focus', () => bring(a.dataset.card));
-      const drop = () => deck.classList.remove('is-lifted');
-      a.addEventListener('pointerleave', drop);
-      a.addEventListener('blur', drop);
+    const feature = tile && tile.querySelector('.feature');
+    const stepper = tile && tile.querySelector('.stepper');
+    const items = feature ? [...feature.querySelectorAll('.feature__item')] : [];
+    if (!feature || !stepper || items.length < 2) return;   // no stepper: the list shows every project
+    const seq = items.map((it) => it.dataset.card);
+    const [up, down] = stepper.querySelectorAll('.stepper__arrow');
+    const linesBox = stepper.querySelector('.stepper__lines');
+    const lines = items.map((it) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'stepper__line';
+      b.setAttribute('aria-label', it.querySelector('.feature__name').textContent);
+      b.addEventListener('click', () => go(seq.indexOf(it.dataset.card)));
+      linesBox.append(b);
+      return b;
     });
+    let at_ = 0, swap = 0;
+    const show = (i) => {
+      items.forEach((it, k) => { it.classList.toggle('is-on', k === i); it.inert = k !== i; });
+      lines.forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
+      up.disabled = i === 0;
+      down.disabled = i === seq.length - 1;
+    };
+    const go = (i) => {
+      if (i < 0 || i >= seq.length || i === at_) return;
+      at_ = i;
+      bring(seq[i], false);
+      lines.forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
+      up.disabled = i === 0;
+      down.disabled = i === seq.length - 1;
+      clearTimeout(swap);
+      swap = setTimeout(() => show(i), reduce ? 0 : 330);   // swap the words as the card comes back down
+    };
+    up.addEventListener('click', () => go(at_ - 1));
+    down.addEventListener('click', () => go(at_ + 1));
+    feature.classList.add('is-stepping');
+    stepper.hidden = false;
+    show(0);
+    // the front card's button lifts the card while you point at it
+    items.forEach((it) => it.querySelectorAll('a').forEach((a) => {
+      const lift = (on) => deck.classList.toggle('is-lifted', on);
+      a.addEventListener('pointerenter', () => lift(true));
+      a.addEventListener('pointerleave', () => lift(false));
+      a.addEventListener('focus', () => lift(true));
+      a.addEventListener('blur', () => lift(false));
+    }));
   });
 
   /* ---- library filters, kept in the URL (?type=brand) ---- */

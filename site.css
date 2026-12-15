@@ -145,19 +145,40 @@ html.intro-leave .intro-panel { opacity: 0; transform: translateY(-24px); pointe
 /* BambooHR */
 .tile--bhr { background: radial-gradient(120% 100% at 85% 100%, #0b4a26 0%, #023a1c 40%, #002814 100%); }
 .tile--bhr .tile__brand img { height: 26px; }
+.tile--bhr { padding-bottom: clamp(28px, 2.8vw, 40px); }
 .tile--bhr .tile__copy p { color: rgba(236, 248, 240, .78); }
-.projects { display: grid; gap: 2px; margin-top: 28px; max-width: 26rem; }
-.projects li { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid rgba(255, 255, 255, .14); font-weight: 500; }
-.projects li span { font-weight: 400; font-size: 14px; color: rgba(236, 248, 240, .62); white-space: nowrap; }
-.projects li > a { flex: 1; display: flex; justify-content: space-between; gap: 16px; text-decoration: none; }
-.projects li > a span { transition: color .2s; }
-.projects li > a:hover span, .projects li > a:focus-visible span { color: #ecf8f0; }
+/* the featured project: without JS all four show as a list; with the stepper they share one spot */
+.feature { display: grid; gap: 28px; margin-top: 28px; }
+.feature__item { display: grid; justify-items: start; align-content: start; }
+.tile--bhr .tile__copy .feature__name { margin-top: 0; font-weight: 600; color: #fff; }
+.tile--bhr .tile__copy .feature__desc { margin-top: 4px; }
+.feature .tile__links { margin-top: 20px; }
+.feature__soon { display: flex; align-items: center; min-height: 48px; margin-top: 20px; font-size: 14px; color: rgba(236, 248, 240, .62); }
+.feature.is-stepping { gap: 0; }
+.feature.is-stepping .feature__item { grid-area: 1 / 1; transition: opacity .4s var(--out), translate .5s var(--out), visibility 0s; }
+.feature.is-stepping .feature__item:not(.is-on) { opacity: 0; translate: 0 10px; visibility: hidden; transition: opacity .2s, translate .2s, visibility 0s .2s; }
+/* up and down arrows with a line per project; the long line is the one showing */
+.stepper { position: absolute; z-index: 3; right: clamp(16px, 2vw, 28px); top: 50%; translate: 0 -50%; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.stepper[hidden] { display: none; }
+.stepper__arrow { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .14); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .24); color: #fff; cursor: pointer; transition: background-color .25s, opacity .25s, transform .25s var(--out); }
+.stepper__arrow:hover:not(:disabled) { background: rgba(255, 255, 255, .24); }
+.stepper__arrow:active:not(:disabled) { transform: scale(.94); }
+.stepper__arrow:disabled { opacity: .3; cursor: default; }
+.stepper__arrow svg { width: 16px; height: 16px; }
+.stepper__lines { display: flex; flex-direction: column; align-items: center; }
+.stepper__line { display: grid; place-items: center; width: 44px; height: 20px; padding: 0; border: 0; background: none; cursor: pointer; }
+.stepper__line::before { content: ""; width: 12px; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, .32); transition: width .45s var(--out), background-color .3s; }
+.stepper__line:hover::before { background: rgba(255, 255, 255, .64); }
+.stepper__line[aria-current="true"]::before { width: 28px; background: #fff; }
 /* project deck: JS moves cards between slots; these slot rules are the no-JS fallback */
-.deck { position: absolute; right: 4%; bottom: -8%; width: 52%; aspect-ratio: 16 / 10; z-index: 1; }
+/* width keeps the fanned deck right of the 30rem copy column, with room for the back cards */
+/* right of it is the stepper column */
+.deck { position: absolute; right: calc(4% + 56px); bottom: -8%; width: min(44%, calc(96% - 36rem - 96px)); aspect-ratio: 16 / 10; z-index: 1; }
 .deck__card { position: absolute; inset: 0; transform-origin: 50% 100%; }
 .deck__card[data-slot="0"] { z-index: 3; }
-.deck__card[data-slot="1"] { z-index: 2; transform: translate(-10%, -8%) rotate(-4deg) scale(.92); filter: brightness(.62); }
-.deck__card[data-slot="2"] { z-index: 1; transform: translate(-19%, -15%) rotate(-8deg) scale(.84); filter: brightness(.42); }
+.deck__card[data-slot="1"] { z-index: 2; transform: translate(-3%, -10%) rotate(-2deg) scale(.95); filter: brightness(.62); }
+.deck__card[data-slot="2"], .deck__card[data-slot="3"] { z-index: 1; transform: translate(-6%, -20%) rotate(-4deg) scale(.9); filter: brightness(.42); }
+.deck__card[data-slot="3"] { z-index: 0; }
 .deck__face { height: 100%; border-radius: 16px; overflow: hidden; background: #19191c; box-shadow: inset 0 0 0 1px #34343a, 0 30px 60px rgba(0, 0, 0, .4); transition: transform .5s var(--out), box-shadow .5s var(--out); }
 .deck__face img { width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
 .deck__face--ghost { background:
@@ -296,6 +317,9 @@ a.item:hover .thumb img { transform: scale(1.03); }
   .phones img { width: clamp(140px, 22vw, 200px); }
   .tile--pantrii .tile__copy { max-width: 22rem; }
   .lib { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tile--bhr { padding-bottom: 0; }
+  .deck { position: relative; right: auto; bottom: auto; width: min(calc(100% - 72px), 560px); margin: 96px 72px -40px auto; }
+  .stepper { top: auto; bottom: 96px; translate: none; }
 }
 @media (max-width: 767px) {
   body { font-size: 16px; }
@@ -310,7 +334,10 @@ a.item:hover .thumb img { transform: scale(1.03); }
   .phones img { width: min(36vw, 170px); }
   .phones .lift-1 { transform: translate(28px, 28px); }
   .phones .lift-3 { transform: translate(-28px, 28px); }
-  .deck { position: relative; right: auto; bottom: auto; width: 88%; margin: 72px 0 -40px auto; }
+  .deck { position: relative; right: auto; bottom: auto; width: calc(100% - 52px); margin: 72px 52px -40px auto; }
+  .stepper { right: 8px; bottom: 24px; gap: 4px; }
+  .stepper__arrow { width: 40px; height: 40px; }
+  .stepper__line { width: 40px; height: 14px; }
   .shots { margin: 36px -40px -40px 0; }
   .glass { margin: 0 -20px -50px; padding-top: 36px; }
   .about { grid-template-columns: 1fr; }

@@ -51,3 +51,21 @@ Things to check
 6. Browser tab icon shows the CD mark on a dark rounded tile. If the old icon still shows, clear the cache; Safari holds favicons longest.
 7. Compare the header mark with the original image side by side: stroke weight, the gap between the C's top end and the D, and the D's base lining up with its stem.
 8. Check on a phone (Safari and Chrome): the draw-in is smooth and the D's top left corner is a sharp corner, not rounded.
+
+## Dec 15, 2026: Employee Snapshot and a stepper for the BambooHR tile (pushed to `main`)
+
+What changed
+- New prototype: `employee-snapshot/` is the Employee Snapshot export, as delivered (README.txt left out). It opens on the People list with a snapshot open.
+- `img/bhr/employee-snapshot.webp` is its screenshot, used on the home deck and on a new work page card.
+- BambooHR tile copy rewritten: "Making everyday HR work easier", a one-line subtitle, then the project showing: its name, a one-line description, and "Try the prototype" with an external-link icon (or "Case study soon").
+- The deck no longer moves on its own. Up and down arrows on the tile's right edge step through the four projects; a line per project between them shows where you are, and clicking a line jumps there. The arrows fade out at the first and last project.
+- Stepping down sends the front card to the back, so the next card is always the one right behind it.
+- Without JavaScript, all four projects show as a list and the stepper stays hidden.
+- `site.css` v37 and `site.js` v36.
+
+Things to check
+1. Home page, BambooHR tile: step down through all four projects and back up; the front card, the text and the long line always match.
+2. Click a line to jump to a project two away.
+3. "Try the prototype" opens Inbox and Employee Snapshot in a new tab; hovering it lifts the front card.
+4. In Employee Snapshot: hover a name in the People list to see their snapshot.
+5. Check it on a phone: the stepper sits beside the cards at the bottom of the tile.
