@@ -1,0 +1,22 @@
+# Review notes
+
+One entry per change, newest first. Each entry is a list of things to check before the change goes live, so whoever publishes it can give Chris a test checklist.
+
+## Dec 15, 2026: CD monogram as the brand mark (branch `cd-logo`)
+
+What changed
+- The circle mark is replaced by the CD monogram everywhere it appeared: the header on both pages, the loading screen and the favicon.
+- The mark is rebuilt as clean vector paths (one arc for the C, one path for the D), not a trace of the image. It uses the site's ink color, so it follows `--ink`.
+- `img/cd-mark.svg` is the standalone mark in the original charcoal (#313a41) for use outside the site.
+- The loading screen draws the mark in: the C writes from its top end around to its bottom end, then the D writes from the stem up, over the bowl and back along the base. About 1.2 seconds in total, inside the same 2 second intro as before.
+- `site.css` and `site.js` versions bumped to 23, and the favicon link to `favicon.svg?v=2`, so browsers pick up the new files.
+
+Things to check
+1. Open the home page in a fresh tab or private window: the loading screen draws the C, then the D, with "Hey, I'm Chris" fading in underneath, then slides away.
+2. Reload in the same tab: no loading screen (it shows once per visit, as before).
+3. Click or press any key during the loading screen: it still skips straight to the page.
+4. Turn on Reduce Motion (macOS: System Settings > Accessibility > Display; iOS: Accessibility > Motion): no loading screen, page shows at once.
+5. Header on index.html and work.html: the CD mark sits left of "Chris Downs", crisp, same height as before, not clipped at the top of the C or the bottom of the D.
+6. Browser tab icon shows the CD mark on a dark rounded tile. If the old icon still shows, clear the cache; Safari holds favicons longest.
+7. Compare the header mark with the original image side by side: stroke weight, the gap between the C's top end and the D, and the D's base lining up with its stem.
+8. Check on a phone (Safari and Chrome): the draw-in is smooth and the D's top left corner is a sharp corner, not rounded.
