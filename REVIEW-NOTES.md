@@ -2,6 +2,21 @@
 
 One entry per change, newest first. Each entry is a list of things to check before the change goes live, so whoever publishes it can give Chris a test checklist.
 
+## Dec 15, 2026: Inbox prototype (branch `add-inbox-prototype`)
+
+What changed
+- The Inbox prototype export lives in `inbox/` and opens at christopherdowns.com/inbox/. It is a static build (about 33 MB), with made-up people and numbers.
+- Home page: "Inbox, redesigned" in the BambooHR tile links to it, labelled "Try the prototype", in a new tab.
+- Work page: the inbox card links to it, with a screenshot thumbnail (`img/bhr/inbox-prototype.webp`).
+- `site.css` version bumped to 24 for the new link style.
+
+Things to check
+1. Home page, BambooHR tile: hover "Inbox, redesigned"; the "Try the prototype" label brightens. Click it: the prototype opens in a new tab.
+2. Work page: the inbox card shows the screenshot and opens the prototype.
+3. In the prototype: switch Groups and List, open a few items, approve one, and try the Ask chat with one of its set-up questions.
+4. Check it on a phone.
+5. Known: one image in the bundle's mobile preview (`/mobile-preview/clair-lockup.svg`) was not in the export; it does not show on the Inbox screens.
+
 ## Dec 15, 2026: CD monogram as the brand mark (branch `cd-logo`)
 
 What changed
