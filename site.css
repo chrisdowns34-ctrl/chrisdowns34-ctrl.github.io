@@ -83,10 +83,10 @@ html.intro .intro-panel { display: grid; place-items: center; position: fixed; i
 html.intro body { overflow: hidden; }
 html.intro-leave .intro-panel { opacity: 0; transform: translateY(-24px); pointer-events: none; }
 .intro-inner { display: grid; justify-items: center; gap: 24px; }
-.intro-mark { width: 84px; height: 84px; }
-.intro-mark circle { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1s cubic-bezier(.45, 0, .25, 1) forwards; }
-.intro-mark .inner { stroke-width: 7; animation-delay: .25s; }
-.intro-mark .outer { stroke-width: 7; }
+.intro-mark { width: 96px; height: 96px; }
+/* the CD mark writes itself in: the C from its top end around to the bottom, then the D from the stem up, over the bowl and back along the base */
+.intro-mark path { fill: none; stroke: var(--ink); stroke-width: 5.52; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .9s cubic-bezier(.45, 0, .25, 1) forwards; }
+.intro-mark .d { animation-duration: 1s; animation-delay: .2s; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 .intro-text { font: 600 clamp(32px, 4vw, 44px)/1 var(--display); font-stretch: 118%; letter-spacing: -0.03em; display: flex; gap: .28em; }
 .intro-text span { animation: blur-in .75s var(--out) calc(.6s + var(--w) * 90ms) backwards; }
