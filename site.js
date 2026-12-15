@@ -1,0 +1,123 @@
+// Chris Downs portfolio: intro, reveals, contact menu, logo strip, library filters.
+// Everything here is progressive: with no JS, or with reduced motion, all content shows at once.
+(() => {
+  const root = document.documentElement;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---- reveal on load: only what starts on screen animates; the rest is simply there ---- */
+  const reveal = () => {
+    const items = [...document.querySelectorAll('[data-reveal]')];
+    const h = innerHeight;
+    items.forEach((el) => { if (el.getBoundingClientRect().top >= h) el.classList.add('in', 'instant'); });
+    requestAnimationFrame(() => requestAnimationFrame(() => items.forEach((el) => el.classList.add('in'))));
+  };
+
+  /* split a heading into words so each can rise in turn */
+  document.querySelectorAll('[data-words]').forEach((el) => {
+    const start = Number(el.dataset.words) || 0;
+    const words = el.textContent.trim().split(/\s+/);
+    el.setAttribute('aria-label', el.textContent.trim());
+    el.innerHTML = words.map((w, i) => `<span class="w" data-reveal style="--i:${start + i}" aria-hidden="true">${w}</span>`).join(' ');
+  });
+
+  if (!reduce) {
+    root.classList.add('motion');
+    const panel = document.querySelector('.intro-panel');
+    let seen = true;
+    try { seen = sessionStorage.getItem('introSeen') === '1'; } catch (e) {}
+    if (panel && !seen) {
+      root.classList.add('intro');
+      const finish = () => {
+        if (!root.classList.contains('intro') || root.classList.contains('intro-leave')) return;
+        root.classList.add('intro-leave');
+        try { sessionStorage.setItem('introSeen', '1'); } catch (e) {}
+        reveal();
+        setTimeout(() => root.classList.remove('intro', 'intro-leave'), 800);
+      };
+      setTimeout(finish, 2000);
+      panel.addEventListener('click', finish);
+      addEventListener('keydown', finish, { once: true });
+    } else {
+      reveal();
+    }
+  }
+
+  /* ---- contact menu: opens on hover with a mouse, on click or tap, closes on Escape ---- */
+  document.querySelectorAll('.cm').forEach((cm) => {
+    const btn = cm.querySelector('.cm-trigger');
+    let t = 0;
+    const set = (open) => { clearTimeout(t); cm.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); };
+    cm.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') set(true); });
+    cm.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') t = setTimeout(() => set(false), 180); });
+    btn.addEventListener('click', () => set(!cm.classList.contains('open')));
+    cm.addEventListener('keydown', (e) => { if (e.key === 'Escape' && cm.classList.contains('open')) { set(false); btn.focus(); } });
+    cm.addEventListener('focusout', (e) => { if (!cm.contains(e.relatedTarget)) set(false); });
+    document.addEventListener('pointerdown', (e) => { if (!cm.contains(e.target)) set(false); });
+  });
+
+  /* ---- dot field texture on the work cards ---- */
+  document.querySelectorAll('canvas.dots').forEach((cv) => {
+    const ctx = cv.getContext('2d');
+    if (!ctx) return;
+    const GAP = 13;
+    let dots = [], w = 0, h = 0, raf = 0, visible = false;
+    const build = () => {
+      const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+      w = r.width; h = r.height;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      dots = [];
+      for (let y = GAP / 2; y < h; y += GAP) for (let x = GAP / 2; x < w; x += GAP) {
+        const roll = Math.random();
+        if (roll < 0.35) continue;                       // leave gaps so it reads as texture, not a grid
+        dots.push({ x, y, a: 0.1 + Math.random() * 0.36, r: roll > 0.97 ? 2 : 1.4, tw: roll > 0.95 ? Math.random() * 6.28 : -1 });
+      }
+      draw(0);
+    };
+    const draw = (t) => {
+      ctx.clearRect(0, 0, w, h);
+      for (const d of dots) {
+        const a = d.tw < 0 ? d.a : d.a + (0.75 - d.a) * (0.5 + 0.5 * Math.sin(t / 900 + d.tw));
+        ctx.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`;
+        ctx.fillRect(d.x - d.r / 2, d.y - d.r / 2, d.r, d.r);
+      }
+    };
+    const loop = (t) => { draw(t); raf = visible ? requestAnimationFrame(loop) : 0; };
+    new ResizeObserver(build).observe(cv);
+    if (!reduce) new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !raf) raf = requestAnimationFrame(loop);
+    }).observe(cv);
+  });
+
+  /* ---- library filters, kept in the URL (?type=brand) ---- */
+  const lib = document.querySelector('.lib');
+  const filters = document.querySelector('.filters');
+  if (lib && filters) {
+    const items = [...lib.querySelectorAll('.item')];
+    const empty = lib.querySelector('.empty');
+    filters.querySelectorAll('button').forEach((b) => {
+      const type = b.dataset.type;
+      const n = type === 'all' ? items.length : items.filter((i) => i.dataset.types.split(' ').includes(type)).length;
+      b.insertAdjacentHTML('beforeend', `<span class="count">${n}</span>`);
+    });
+    const apply = (type, push) => {
+      let shown = 0;
+      const run = () => {
+        items.forEach((i) => { const on = type === 'all' || i.dataset.types.split(' ').includes(type); i.hidden = !on; if (on) shown++; });
+        if (empty) empty.hidden = shown > 0;
+        filters.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.type === type)));
+      };
+      // animate only user clicks; on load the page's own cross-page transition is still running
+      if (push && document.startViewTransition && !reduce) document.startViewTransition(run); else run();
+      if (push) {
+        const url = new URL(location.href);
+        if (type === 'all') url.searchParams.delete('type'); else url.searchParams.set('type', type);
+        history.replaceState(null, '', url);
+      }
+    };
+    filters.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) apply(b.dataset.type, true); });
+    const start = new URLSearchParams(location.search).get('type');
+    apply(start && filters.querySelector(`[data-type="${CSS.escape(start)}"]`) ? start : 'all', false);
+  }
+})();
