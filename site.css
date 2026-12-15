@@ -152,14 +152,22 @@ html.intro-leave .intro-panel { opacity: 0; transform: translateY(-24px); pointe
 .projects li > a { flex: 1; display: flex; justify-content: space-between; gap: 16px; text-decoration: none; }
 .projects li > a span { transition: color .2s; }
 .projects li > a:hover span, .projects li > a:focus-visible span { color: #ecf8f0; }
-.ghost { position: absolute; right: 4%; bottom: -6%; width: 48%; aspect-ratio: 4 / 3; border-radius: 20px; box-shadow: inset 0 0 0 1px #34343a, 0 30px 60px rgba(0, 0, 0, .4); z-index: 1; background:
+/* project deck: JS moves cards between slots; these slot rules are the no-JS fallback */
+.deck { position: absolute; right: 4%; bottom: -8%; width: 52%; aspect-ratio: 16 / 10; z-index: 1; }
+.deck__card { position: absolute; inset: 0; transform-origin: 50% 100%; }
+.deck__card[data-slot="0"] { z-index: 3; }
+.deck__card[data-slot="1"] { z-index: 2; transform: translate(-10%, -8%) rotate(-4deg) scale(.92); filter: brightness(.62); }
+.deck__card[data-slot="2"] { z-index: 1; transform: translate(-19%, -15%) rotate(-8deg) scale(.84); filter: brightness(.42); }
+.deck__face { height: 100%; border-radius: 16px; overflow: hidden; background: #19191c; box-shadow: inset 0 0 0 1px #34343a, 0 30px 60px rgba(0, 0, 0, .4); transition: transform .5s var(--out), box-shadow .5s var(--out); }
+.deck__face img { width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
+.deck__face--ghost { background:
   linear-gradient(#00a03c, #00a03c) 28px 30px / 10px 10px no-repeat,
   linear-gradient(#2f2f35, #2f2f35) 48px 28px / 34% 14px no-repeat,
   linear-gradient(#26262b, #26262b) 28px 66px / 72% 12px no-repeat,
   linear-gradient(#26262b, #26262b) 28px 90px / 56% 12px no-repeat,
   linear-gradient(#1f1f23, #1f1f23) 28px 128px / calc(100% - 56px) 110px no-repeat,
   #19191c; }
-.ghost--b { right: 30%; bottom: -14%; width: 30%; aspect-ratio: 3 / 4; z-index: 0; opacity: .7; }
+.deck.is-lifted [data-slot="0"] .deck__face { transform: translateY(-14px) scale(1.02); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18), 0 44px 80px rgba(0, 0, 0, .55); }
 
 /* Quality Custom Homes */
 .tile--qch { background: linear-gradient(170deg, #2a2723 0%, #161514 100%); }
@@ -302,8 +310,7 @@ a.item:hover .thumb img { transform: scale(1.03); }
   .phones img { width: min(36vw, 170px); }
   .phones .lift-1 { transform: translate(28px, 28px); }
   .phones .lift-3 { transform: translate(-28px, 28px); }
-  .ghost { position: relative; right: auto; bottom: auto; width: 100%; margin: 36px 0 -40px; }
-  .ghost--b { display: none; }
+  .deck { position: relative; right: auto; bottom: auto; width: 88%; margin: 72px 0 -40px auto; }
   .shots { margin: 36px -40px -40px 0; }
   .glass { margin: 0 -20px -50px; padding-top: 36px; }
   .about { grid-template-columns: 1fr; }

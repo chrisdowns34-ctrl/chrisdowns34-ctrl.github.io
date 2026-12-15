@@ -2,6 +2,22 @@
 
 One entry per change, newest first. Each entry is a list of things to check before the change goes live, so whoever publishes it can give Chris a test checklist.
 
+## Dec 15, 2026: Inbox opens on Open Beta, and the BambooHR card deck shuffles
+
+What changed
+- The Inbox prototype now opens on Open Beta (`inbox/#/inbox-open-beta`) instead of Future. The other versions are still in the view bar.
+- The two placeholder cards in the home page's BambooHR tile are now a deck of three, one per project. The Inbox card is a screenshot of Open Beta, in front.
+- Hovering or tabbing to "Inbox, redesigned" pulls the Inbox card out of the deck and drops it back on top, lifted; the other cards step forward and settle behind it. Any future link with `data-card="answers"` or `data-card="agents"` gets the same shuffle for its card.
+- The work page thumbnail is the Open Beta screenshot too.
+- `site.css` and `site.js` versions bumped to 25.
+
+Things to check
+1. Open christopherdowns.com/inbox/ in a private window: it lands on Open Beta, and the view bar shows Open Beta selected.
+2. Home page, BambooHR tile: hover "Inbox, redesigned"; the card slides up out of the deck and lands back in front, lifted. Move off it and the card settles.
+3. Tab to the link with the keyboard: the same shuffle plays.
+4. Turn on Reduce Motion: no shuffle, the card just stays in front.
+5. On a phone, the deck sits under the project list and the screenshot reads clearly.
+
 ## Dec 15, 2026: Inbox prototype (branch `add-inbox-prototype`)
 
 What changed

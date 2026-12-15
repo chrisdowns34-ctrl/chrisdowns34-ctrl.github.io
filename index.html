@@ -18,8 +18,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112..125,500..700&family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="site.css?v=24">
-<script src="site.js?v=23" defer></script>
+<link rel="stylesheet" href="site.css?v=25">
+<script src="site.js?v=25" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -78,12 +78,16 @@
             <p>Three connected projects bringing AI into everyday HR: answers people can act on, one place for everything that needs them, and agents that work alongside people.</p>
             <ul class="projects">
               <li>Answers you can act on <span>Case study soon</span></li>
-              <li><a href="inbox/" target="_blank" rel="noopener">Inbox, redesigned <span>Try the prototype ↗</span></a></li>
+              <li><a href="inbox/" target="_blank" rel="noopener" data-card="inbox">Inbox, redesigned <span>Try the prototype ↗</span></a></li>
               <li>Working alongside agents <span>Case study soon</span></li>
             </ul>
           </div>
-          <div class="ghost ghost--b lift lift-1" aria-hidden="true"></div>
-          <div class="ghost lift lift-2" aria-hidden="true"></div>
+          <!-- one card per project; a link with data-card="x" shuffles card x to the front on hover -->
+          <div class="deck lift lift-2" aria-hidden="true">
+            <div class="deck__card" data-card="inbox" data-slot="0"><div class="deck__face"><img src="img/bhr/inbox-prototype.webp" alt="" width="1440" height="900"></div></div>
+            <div class="deck__card" data-card="answers" data-slot="1"><div class="deck__face deck__face--ghost"></div></div>
+            <div class="deck__card" data-card="agents" data-slot="2"><div class="deck__face deck__face--ghost"></div></div>
+          </div>
         </article>
 
 

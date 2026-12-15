@@ -90,6 +90,55 @@
     }).observe(cv);
   });
 
+  /* ---- project deck: hovering a link with data-card="x" shuffles card x to the top ---- */
+  document.querySelectorAll('.deck').forEach((deck) => {
+    const tile = deck.closest('.tile');
+    const cards = [...deck.querySelectorAll('.deck__card')];
+    const slotStyle = [
+      { transform: 'translate(0, 0) rotate(0deg) scale(1)', filter: 'brightness(1)' },
+      { transform: 'translate(-10%, -8%) rotate(-4deg) scale(.92)', filter: 'brightness(.62)' },
+      { transform: 'translate(-19%, -15%) rotate(-8deg) scale(.84)', filter: 'brightness(.42)' },
+    ];
+    const at = (i) => slotStyle[Math.min(i, slotStyle.length - 1)];
+    const OUT = { transform: 'translate(14%, -46%) rotate(9deg) scale(.96)', filter: 'brightness(1)' };
+    const TOP = cards.length + 2;
+    let order = [...cards].sort((a, b) => a.dataset.slot - b.dataset.slot);
+    const place = () => order.forEach((c, i) => { c.dataset.slot = i; c.style.zIndex = TOP - 2 - i; Object.assign(c.style, at(i)); });
+    place();
+    const bring = (name) => {
+      const card = cards.find((c) => c.dataset.card === name);
+      if (!card) return;
+      deck.classList.add('is-lifted');
+      if (reduce) { order = [card, ...order.filter((c) => c !== card)]; place(); return; }
+      const from = order.indexOf(card);
+      const rest = order.filter((c) => c !== card);
+      order = [card, ...rest];
+      deck.getAnimations({ subtree: true }).forEach((a) => { if (a instanceof CSSTransition) return; a.cancel(); });
+      place();
+      const opts = { duration: 820, easing: 'cubic-bezier(.45, 0, .2, 1)' };
+      // the picked card slides out of the deck, then drops back in on top
+      card.animate([
+        { ...at(from), zIndex: TOP - 2 - from },
+        { ...OUT, zIndex: TOP - 2 - from, offset: 0.46 },
+        { ...OUT, zIndex: TOP, offset: 0.47 },
+        { ...at(0), zIndex: TOP },
+      ], opts);
+      // while it is out, the rest step forward into the gap, then settle behind it
+      rest.forEach((c, i) => {
+        const was = from > i ? i : i + 1;
+        c.animate([{ ...at(was) }, { ...at(i), offset: 0.46 }, { ...at(i + 1) }], opts);
+      });
+    };
+    const links = tile ? [...tile.querySelectorAll('a[data-card]')] : [];
+    links.forEach((a) => {
+      a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') bring(a.dataset.card); });
+      a.addEventListener('focus', () => bring(a.dataset.card));
+      const drop = () => deck.classList.remove('is-lifted');
+      a.addEventListener('pointerleave', drop);
+      a.addEventListener('blur', drop);
+    });
+  });
+
   /* ---- library filters, kept in the URL (?type=brand) ---- */
   const lib = document.querySelector('.lib');
   const filters = document.querySelector('.filters');
