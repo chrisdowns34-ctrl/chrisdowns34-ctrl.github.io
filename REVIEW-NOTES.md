@@ -2,6 +2,24 @@
 
 One entry per change, newest first. Each entry is a list of things to check before the change goes live, so whoever publishes it can give Chris a test checklist.
 
+## Dec 23, 2026: New CD logo, footer mark, company logos (pushed to `main`)
+
+What changed
+- The new CD logo replaces the old mark in the header (both pages, a bit bigger), the loading screen, the favicon and `img/cd-mark.svg`.
+- A faint CD mark rises from behind the footer on both pages. It draws itself in the first time it scrolls into view. The "Let's work together" section has more space below it to make room.
+- Experience: each job has its company's logo as a faint watermark that slides out as you scroll to it, once per page load.
+- "Brands and teams I've designed for": added PLS, U.S. Bank, Costco, DentalQore, Elavon, Hangar and Marketwise. Coyote and Ascend are logos instead of text. All logos are sized to cover about the same area, set by `--k` in the HTML.
+- New files are in `img/logos/`. Costco and U.S. Bank are white images made from PNGs, not vectors.
+- `site.css` v55, `site.js` v40, `favicon.svg` v3.
+
+Things to check
+1. Home page in a private window: the loading screen draws the new logo, then slides away.
+2. Scroll through Experience: each watermark slides out on the right and never makes the text hard to read. Check a tablet and a phone too; on a phone the logos sit behind the text.
+3. The brand strip scrolls smoothly and loops with no jump.
+4. Bottom of both pages: the CD mark draws in above the footer line and doesn't show inside the footer. Check work.html closely; the mark sits near the last row of tiles there.
+5. Turn on Reduce Motion: the logos and footer mark are simply there, and the strip is a static list.
+6. The browser tab shows the new logo.
+
 ## Dec 15, 2026: Inbox opens on Open Beta, and the BambooHR card deck shuffles
 
 What changed

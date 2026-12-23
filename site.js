@@ -214,4 +214,28 @@
     const start = new URLSearchParams(location.search).get('type');
     apply(start && filters.querySelector(`[data-type="${CSS.escape(start)}"]`) ? start : 'all', false);
   }
+
+  /* ---- footer mark: draws itself in the first time it scrolls into view ---- */
+  const mark = document.querySelector('.footer-mark');
+  if (mark && !reduce && 'IntersectionObserver' in window) {
+    mark.classList.add('is-armed');
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      mark.classList.add('is-drawn');
+      io.disconnect();
+    }, { threshold: 0.6 });
+    io.observe(mark);
+  }
+
+  /* ---- experience: each company's logo slides out as a faint watermark when its job scrolls into view ---- */
+  const timeline = document.querySelector('.timeline');
+  if (timeline && !reduce && 'IntersectionObserver' in window) {
+    timeline.classList.add('is-armed');
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('is-out');
+      io.unobserve(e.target);
+    }), { rootMargin: '0px 0px -25% 0px', threshold: .3 });
+    [...timeline.children].forEach((li) => io.observe(li));
+  }
 })();
