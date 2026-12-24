@@ -26,7 +26,7 @@
   if (stage) {
     const sw = stage.querySelector('.switch');
     stage.querySelectorAll('.l').forEach((l, i) => { l.style.transitionDelay = `${i * 28}ms`; });
-    sw.addEventListener('click', () => sw.setAttribute('aria-checked', String(stage.classList.toggle('wire'))));
+    sw.addEventListener('click', () => sw.setAttribute('aria-checked', String(!stage.classList.toggle('wire'))));
 
     const cv = stage.querySelector('.specks'), ctx = cv.getContext('2d'), svg = stage.querySelector('.dotword');
     const U = svg.viewBox.baseVal.width;                 // dots live in viewBox units, one unit per dot
@@ -235,7 +235,11 @@
     });
     let at_ = 0, swap = 0;
     const show = (i) => {
+      const was = feature.offsetHeight;
       items.forEach((it, k) => { it.classList.toggle('is-on', k === i); it.inert = k !== i; });
+      // on a phone the card is only as tall as the project showing; ease between heights
+      const now = feature.offsetHeight;
+      if (was !== now && at_ + swap && !reduce) feature.animate([{ height: `${was}px` }, { height: `${now}px` }], { duration: 420, easing: 'cubic-bezier(.16, 1, .3, 1)' });
       lines.forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
       up.disabled = i === 0;
       down.disabled = i === seq.length - 1;
@@ -252,6 +256,16 @@
     };
     up.addEventListener('click', () => go(at_ - 1));
     down.addEventListener('click', () => go(at_ + 1));
+    // swipe the cards on a touch screen
+    let x0 = null;
+    deck.addEventListener('pointerdown', (e) => { x0 = e.pointerType === 'touch' && e.isPrimary ? e.clientX : null; });
+    deck.addEventListener('pointercancel', () => { x0 = null; });
+    deck.addEventListener('pointerup', (e) => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0;
+      x0 = null;
+      if (Math.abs(dx) > 36) go(at_ + (dx < 0 ? 1 : -1));
+    });
     feature.classList.add('is-stepping');
     stepper.hidden = false;
     show(0);
@@ -265,11 +279,34 @@
     }));
   });
 
+  /* ---- work timeline: the line fills down with the scroll and lights each job as it gets there ---- */
+  const tl = document.querySelector('.timeline');
+  if (tl && !reduce && 'IntersectionObserver' in window) {
+    const jobs = [...tl.children];
+    const TOP = 14, END = 40;   // the line's top and bottom insets in site.css
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const box = tl.getBoundingClientRect();
+      const tip = document.documentElement.clientHeight * 0.62 - box.top - TOP;   // the line's end follows a point a bit below mid-screen
+      tl.style.setProperty('--fill', Math.min(1, Math.max(0, tip / (box.height - TOP - END))).toFixed(4));
+      jobs.forEach((li) => li.classList.toggle('is-reached', tip >= li.offsetTop));
+    };
+    const queue = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    tl.classList.add('is-live');
+    new IntersectionObserver(([e]) => {
+      queue();   // settle it once more on the way out
+      if (e.isIntersecting) addEventListener('scroll', queue, { passive: true }); else removeEventListener('scroll', queue);
+    }).observe(tl);
+    addEventListener('resize', queue);
+  }
+
   /* ---- library filters, kept in the URL (?type=brand) ---- */
   const lib = document.querySelector('.lib');
   const filters = document.querySelector('.filters');
   if (lib && filters) {
-    const items = [...lib.querySelectorAll('.item')];
+    const items = [...document.querySelectorAll('.lib-tiles .tile, .lib .item')];
     const empty = lib.querySelector('.empty');
     filters.querySelectorAll('button').forEach((b) => {
       const type = b.dataset.type;

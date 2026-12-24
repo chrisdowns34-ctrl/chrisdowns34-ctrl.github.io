@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112..125,500..700&family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="site.css?v=68">
-<script src="site.js?v=42" defer></script>
+<link rel="stylesheet" href="site.css?v=81">
+<script src="site.js?v=45" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -63,13 +63,43 @@
       <button type="button" data-type="print" aria-pressed="false">Print and art</button>
     </div>
 
+    <!-- the bigger tiles; the filters cover these too -->
+    <div class="tiles lib-tiles">
+      <article class="tile tile--qch" data-types="web brand" data-reveal style="--i:6">
+        <canvas class="dots" aria-hidden="true"></canvas>
+        <div class="tile__copy">
+          <div class="tile__brand"><img src="img/qch/qch-lockup-white.svg" alt="Quality Custom Homes" width="146" height="40"></div>
+          <h3>Brand and website for a home builder</h3>
+          <p>A new identity and a photo-led site for a Utah custom home builder, made to show the work and get the phone ringing.</p>
+          <div class="tile__links"><a class="pill" href="https://myqualitycustomhome.com/" rel="noopener">Visit the site</a></div>
+        </div>
+        <div class="shots">
+          <img class="lift lift-1" src="img/qch/site-home.webp" alt="The Quality Custom Homes home page: a kitchen photo under the line Quality Homes For A Quality Life" width="1440" height="900" loading="lazy">
+        </div>
+      </article>
+
+      <article class="tile tile--woh" data-types="brand print" data-reveal style="--i:7">
+        <canvas class="dots" aria-hidden="true"></canvas>
+        <div class="tile__copy">
+          <div class="tile__brand"><img src="img/etsy/woh-lockup-white.svg" alt="Windows of Heaven" width="3373" height="1088"></div>
+          <h3>Windows of Heaven</h3>
+          <p>My stained glass print shop: the brand, the mark and every design in it.</p>
+          <dl class="stats">
+            <div><dt class="sr">Rating</dt><dd><b>5.0<svg class="star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.1l-5.9 3.2 1.3-6.5-4.9-4.5 6.6-.8z"/></svg></b><span>from 91 reviews</span></dd></div>
+            <div><dt class="sr">Sales</dt><dd><b>1.6k</b><span>sales</span></dd></div>
+          </dl>
+          <div class="tile__links stores"><a target="_blank" class="pill store" href="https://www.etsy.com/shop/WindowsOfHeavenStore" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.559 2.445c0-.325.033-.52.59-.52h7.465c1.3 0 2.02 1.11 2.54 3.193l.42 1.666h1.27c.23-4.728.43-6.784.43-6.784s-3.196.36-5.09.36H6.635L1.521.196v1.37l1.725.326c1.21.24 1.5.496 1.6 1.606 0 0 .11 3.27.11 8.64 0 5.385-.09 8.61-.09 8.61 0 .973-.39 1.333-1.59 1.573l-1.722.33V24l5.13-.165h8.55c1.935 0 6.39.165 6.39.165.105-1.17.75-6.48.855-7.064h-1.2l-1.284 2.91c-1.005 2.28-2.475 2.445-4.11 2.445h-4.906c-1.63 0-2.415-.64-2.415-2.05V12.8s3.62 0 4.79.096c.912.064 1.463.325 1.76 1.598l.39 1.695h1.41l-.09-4.278.192-4.305h-1.391l-.45 1.89c-.283 1.244-.48 1.47-1.754 1.6-1.666.17-4.815.14-4.815.14V2.45h-.05z"/></svg><span><small>Shop on</small>Etsy</span></a></div>
+        </div>
+        <div class="glass">
+          <img class="lift lift-1" src="img/etsy/glass-lupine.webp" alt="Stained glass design of pink lupines over amber diamond panes" width="640" height="640" loading="lazy">
+          <img class="lift lift-2" src="img/etsy/glass-aspens.webp" alt="Stained glass design of pale blue aspen trunks over rolling green and gold hills" width="640" height="640" loading="lazy">
+          <img class="lift lift-3" src="img/etsy/glass-rose.webp" alt="Stained glass design of a red rose with clear jewels inside a beaded frame" width="640" height="640" loading="lazy">
+        </div>
+      </article>
+    </div>
+
     <!-- to add a piece: copy an .item, set data-types (product, brand, web, print; several allowed) -->
     <div class="lib" aria-live="polite">
-      <a target="_blank" class="item" data-types="product" href="https://apps.apple.com/us/app/pantrii-tracker/id6792173179" rel="noopener" data-reveal style="--i:6">
-        <div class="thumb thumb--phone" style="background:#037a3c"><img src="img/pantrii/home.webp" alt="" width="690" height="1400" loading="lazy"></div>
-        <h2>Pantrii app</h2><p>A pantry tracker and meal planner, on iOS and Android.</p>
-        <div class="tags"><span>Product</span><span>iOS and Android</span></div>
-      </a>
       <div class="item" data-types="brand" data-reveal style="--i:7">
         <div class="thumb thumb--cover" style="background:#fff"><img src="img/pantrii/brand-guide.webp" alt="" width="1000" height="1171" loading="lazy" style="object-position:50% 0"></div>
         <h2>Pantrii brand</h2><p>Logo, type and color for the app.</p>
@@ -80,11 +110,6 @@
         <h2>Pantrii meal planning</h2><p>A week of meals on a calendar, with ideas from what you already have.</p>
         <div class="tags"><span>Product</span></div>
       </div>
-      <a class="item" data-types="web" href="https://myqualitycustomhome.com/" rel="noopener">
-        <div class="thumb thumb--cover"><img src="img/qch/site-home.webp" alt="" width="1440" height="900" loading="lazy"></div>
-        <h2>Quality Custom Homes website</h2><p>A photo-led site for a Utah home builder.</p>
-        <div class="tags"><span>Web</span></div>
-      </a>
       <div class="item" data-types="brand">
         <div class="thumb thumb--logo" style="background:#f4f2ee"><img src="img/qch/qch-lockup-black.svg" alt="" width="1642" height="450" loading="lazy"></div>
         <h2>Quality Custom Homes brand</h2><p>A mark built from a Q, a roofline and a chimney.</p>
@@ -95,31 +120,6 @@
         <h2>Windows of Heaven brand</h2><p>The mark and wordmark for my stained glass print shop.</p>
         <div class="tags"><span>Brand</span><span>Etsy</span></div>
       </a>
-      <a target="_blank" class="item" data-types="print" href="https://www.etsy.com/shop/WindowsOfHeavenStore" rel="noopener">
-        <div class="thumb thumb--cover"><img src="img/etsy/banner.webp" alt="" width="2000" height="500" loading="lazy" style="object-position:20% 50%"></div>
-        <h2>Stained glass prints</h2><p>Designs from the shop: 5.0 stars from 91 reviews and 1.5k sales.</p>
-        <div class="tags"><span>Print and art</span><span>Etsy</span></div>
-      </a>
-      <div class="item item--soon" data-types="product">
-        <div class="thumb">Case study soon</div>
-        <h2>BambooHR: answers you can act on</h2><p>An AI assistant that answers HR questions and does the work.</p>
-        <div class="tags"><span>Product</span><span>AI</span></div>
-      </div>
-      <a target="_blank" class="item" data-types="product" href="inbox/" rel="noopener">
-        <div class="thumb thumb--cover"><img src="img/bhr/inbox-prototype.webp" alt="" width="1440" height="900" loading="lazy" style="object-position:0 0"></div>
-        <h2>BambooHR: inbox, redesigned</h2><p>Approvals, requests and tasks, faster to get through.</p>
-        <div class="tags"><span>Product</span><span>Prototype</span></div>
-      </a>
-      <a target="_blank" class="item" data-types="product" href="employee-snapshot/" rel="noopener">
-        <div class="thumb thumb--cover"><img src="img/bhr/employee-snapshot.webp" alt="" width="1440" height="900" loading="lazy" style="object-position:0 0"></div>
-        <h2>BambooHR: employee snapshot</h2><p>The basics on anyone, without leaving the page you’re on.</p>
-        <div class="tags"><span>Product</span><span>Prototype</span></div>
-      </a>
-      <div class="item item--soon" data-types="product">
-        <div class="thumb">Case study soon</div>
-        <h2>BambooHR: working alongside agents</h2><p>How people hand work to AI agents and step in when it counts.</p>
-        <div class="tags"><span>Product</span><span>AI</span></div>
-      </div>
       <!-- placeholders for older pieces: replace or delete -->
       <div class="item item--soon" data-types="brand">
         <div class="thumb">Add a piece</div>
