@@ -2,6 +2,29 @@
 
 One entry per change, newest first. Each entry is a list of things to check before the change goes live, so whoever publishes it can give Chris a test checklist.
 
+## Dec 23, 2026: New headline hero and timeline icons (pushed to `main`)
+
+What changed
+- The hero is now "Senior PRODUCT DESIGNER" set large: "Senior" in dots, a working switch for the O, a mountain photo for the I, and the Pantrii app icon as a sticker that jumps down to the Pantrii tile.
+- On load the dots gather into "Senior". With a mouse, the dots and the background specks move away from the cursor.
+- Flipping the switch shows the headline as a wireframe, and the mountain photo turns into a line drawing of the same view. The Pantrii icon goes to outlines too.
+- "I design things that actually ship." and a shorter version of the intro sit at the top right (under the headline on a phone).
+- The brand strip moved up from below Experience to right under the headline.
+- The headline and switch use the site's blue.
+- The brand strip uses the full Windows of Heaven logo, the same one as its card.
+- Added UPS to the brand strip (`img/logos/ups-white.svg`).
+- Experience: each company's icon now sits to the left of its dot, replacing the faint logos on the right (and their slide-out).
+- "Chris Downs" in the header uses the title font (Archivo).
+- New font: Bricolage Grotesque (headline letters only).
+- `site.css` v68, `site.js` v42.
+
+Things to check
+1. Home page in a private window: after the loading screen, the dots gather into "Senior" in about a second.
+2. Click the switch, then use Tab and Space: the letters turn to outlines and back.
+3. Move the mouse over "Senior": the dots part and spring back.
+4. Turn on Reduce Motion: the word is simply there and nothing drifts.
+5. On a laptop, the headline and brand strip fit on the first screen. Check Safari and a phone too.
+
 ## Dec 23, 2026: New CD logo, footer mark, company logos (pushed to `main`)
 
 What changed

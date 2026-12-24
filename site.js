@@ -10,6 +10,7 @@
     const h = innerHeight;
     items.forEach((el) => { if (el.getBoundingClientRect().top >= h) el.classList.add('in', 'instant'); });
     requestAnimationFrame(() => requestAnimationFrame(() => items.forEach((el) => el.classList.add('in'))));
+    root.dispatchEvent(new Event('reveal'));
   };
 
   /* split a heading into words so each can rise in turn */
@@ -19,6 +20,86 @@
     el.setAttribute('aria-label', el.textContent.trim());
     el.innerHTML = words.map((w, i) => `<span class="w" data-reveal style="--i:${start + i}" aria-hidden="true">${w}</span>`).join(' ');
   });
+
+  /* ---- hero: a real switch for the O, drifting specks, and a dot word that gathers out of them ---- */
+  const stage = document.querySelector('.stage');
+  if (stage) {
+    const sw = stage.querySelector('.switch');
+    stage.querySelectorAll('.l').forEach((l, i) => { l.style.transitionDelay = `${i * 28}ms`; });
+    sw.addEventListener('click', () => sw.setAttribute('aria-checked', String(stage.classList.toggle('wire'))));
+
+    const cv = stage.querySelector('.specks'), ctx = cv.getContext('2d'), svg = stage.querySelector('.dotword');
+    const U = svg.viewBox.baseVal.width;                 // dots live in viewBox units, one unit per dot
+    const dots = [...svg.children].map((el) => {
+      const hx = +el.getAttribute('cx'), hy = +el.getAttribute('cy');
+      return { el, hx, hy, x: hx, y: hy, vx: 0, vy: 0, wait: 0 };
+    });
+    let specks = [], w = 0, h = 0, scale = 1, raf = 0, visible = false, last = 0, awake = false, gathered = reduce;
+    const mouse = { x: -1e4, y: -1e4 };                  // in canvas pixels
+    const off = { x: 0, y: 0 };                          // dot word's corner inside the canvas
+
+    const paint = () => {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(255,255,255,.42)';
+      for (const s of specks) { ctx.beginPath(); ctx.arc(s.x * w + s.ox, s.y * h + s.oy, s.r, 0, 6.283); ctx.fill(); }
+    };
+    const size = () => {
+      const c = cv.getBoundingClientRect(), d = svg.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+      w = c.width; h = c.height; scale = d.width / U; off.x = d.left - c.left; off.y = d.top - c.top;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const n = Math.round(Math.min(130, w * h / 5200));
+      while (specks.length < n) specks.push({ x: Math.random(), y: Math.random(), vx: (Math.random() - .5) * .012, vy: (Math.random() - .5) * .018, ox: 0, oy: 0, r: .7 + Math.random() * .6 });
+      specks.length = n;
+      paint();
+    };
+    const step = (t) => {
+      const gone = Math.min(Math.max((t - last) / 1000, .001), 1), dt = Math.min(gone, .033); last = t;
+      for (const s of specks) {
+        s.x = (s.x + s.vx * dt + 1) % 1; s.y = (s.y + s.vy * dt + 1) % 1;
+        const dx = s.x * w - mouse.x, dy = s.y * h - mouse.y, d = Math.hypot(dx, dy) || 1, push = Math.max(0, 1 - d / 90) * 34;
+        s.ox += (dx / d * push - s.ox) * .08; s.oy += (dy / d * push - s.oy) * .08;
+      }
+      paint();
+      if (gathered && awake) {
+        const mx = (mouse.x - off.x) / scale, my = (mouse.y - off.y) / scale;
+        const n = Math.ceil(gone / .016), q = gone / n;  // small fixed steps, so slow frames still land on time
+        let moving = false;
+        for (const p of dots) {
+          for (let i = 0; i < n; i++) {
+            if (p.wait > 0) { p.wait -= q; moving = true; continue; }
+            const dx = p.x - mx, dy = p.y - my, d = Math.hypot(dx, dy) || 1, f = d < 3.4 ? (3.4 - d) * 70 : 0;
+            p.vx += ((p.hx - p.x) * 95 + dx / d * f - p.vx * 15) * q;
+            p.vy += ((p.hy - p.y) * 95 + dy / d * f - p.vy * 15) * q;
+            p.x += p.vx * q; p.y += p.vy * q;
+          }
+          if (Math.abs(p.vx) + Math.abs(p.vy) + Math.abs(p.x - p.hx) + Math.abs(p.y - p.hy) > .01) moving = true;
+          p.el.setAttribute('cx', p.x.toFixed(3)); p.el.setAttribute('cy', p.y.toFixed(3));
+        }
+        awake = moving;
+      }
+      raf = visible ? requestAnimationFrame(step) : 0;
+    };
+    new ResizeObserver(size).observe(stage);
+    size();
+    if (!reduce) {
+      dots.forEach((p) => {                              // start loose across the stage, small, like the specks
+        p.x = Math.random() * U * 2; p.y = Math.random() * 38; p.wait = p.hx / U * .35 + Math.random() * .25;
+        p.el.setAttribute('cx', p.x); p.el.setAttribute('cy', p.y); p.el.setAttribute('r', '.1');
+        p.el.style.transition = `r .5s ease ${p.wait}s`;
+      });
+      root.addEventListener('reveal', () => { gathered = awake = true; dots.forEach((p) => { p.el.setAttribute('r', '.5'); p.el.style.r = '.5px'; }); }, { once: true });
+      new IntersectionObserver(([e]) => {
+        visible = e.isIntersecting;
+        if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(step); }
+      }).observe(stage);
+      stage.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const c = cv.getBoundingClientRect(); mouse.x = e.clientX - c.left; mouse.y = e.clientY - c.top; awake = true;
+      });
+      stage.addEventListener('pointerleave', () => { mouse.x = mouse.y = -1e4; awake = true; });
+    }
+  }
 
   if (!reduce) {
     root.classList.add('motion');
@@ -225,17 +306,5 @@
       io.disconnect();
     }, { threshold: 0.6 });
     io.observe(mark);
-  }
-
-  /* ---- experience: each company's logo slides out as a faint watermark when its job scrolls into view ---- */
-  const timeline = document.querySelector('.timeline');
-  if (timeline && !reduce && 'IntersectionObserver' in window) {
-    timeline.classList.add('is-armed');
-    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-      if (!e.isIntersecting) return;
-      e.target.classList.add('is-out');
-      io.unobserve(e.target);
-    }), { rootMargin: '0px 0px -25% 0px', threshold: .3 });
-    [...timeline.children].forEach((li) => io.observe(li));
   }
 })();
